@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../../connection/database.php";
 require_once __DIR__ . "/../layouts/auth_check.php";
 
 $dashboard = new Dashboard($conn);

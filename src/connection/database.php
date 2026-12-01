@@ -59,7 +59,7 @@ class Database
     }
 }
 
-require_once __DIR__ . "/Helper.php";
+require_once __DIR__ . "/../config/helper.php";
 require_once __DIR__ . "/../services/Auth.php";
 require_once __DIR__ . "/../services/Dashboard.php";
 require_once __DIR__ . "/../services/Category.php";
