@@ -37,4 +37,5 @@ $activePage = $activePage ?? "dashboard";
     </div>
 </aside>
 
-<main class="main-content">
+<div class="content-wrapper">
+    <main class="main-content">

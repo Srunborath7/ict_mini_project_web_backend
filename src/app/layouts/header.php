@@ -28,14 +28,18 @@ $userEmail = $_SESSION["user_email"] ?? "";
 
         body {
             background: var(--body-bg);
-            overflow-x: hidden;
+            padding-top: var(--navbar-height);
+            overflow-x: clip;
         }
 
         /* ─── Navbar ─── */
         .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
             background: var(--primary-gradient);
             height: var(--navbar-height);
-            backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(255,255,255,0.1);
             z-index: 1030;
         }
@@ -59,10 +63,15 @@ $userEmail = $_SESSION["user_email"] ?? "";
 
         /* ─── Sidebar ─── */
         .app-sidebar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            bottom: 0;
             width: var(--sidebar-width);
             background: var(--sidebar-bg);
-            min-height: calc(100vh - var(--navbar-height));
             padding: 1.5rem 0.75rem;
+            overflow-y: auto;
+            z-index: 1020;
             transition: width var(--transition-speed);
         }
         .sidebar-label {
@@ -102,10 +111,31 @@ $userEmail = $_SESSION["user_email"] ?? "";
         }
 
         /* ─── Main Content ─── */
+        .content-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: calc(100vh - var(--navbar-height));
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
         .main-content {
             flex: 1;
             padding: 2rem;
-            min-height: calc(100vh - var(--navbar-height));
+        }
+
+        @media (max-width: 767.98px) {
+            body {
+                padding-top: var(--navbar-height);
+            }
+            .app-sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+            .content-wrapper {
+                margin-left: 0;
+                min-height: auto;
+            }
         }
 
         /* ─── Cards ─── */
@@ -376,7 +406,7 @@ $userEmail = $_SESSION["user_email"] ?? "";
 </head>
 <body>
     <!-- Top Navbar -->
-    <nav class="navbar top-navbar navbar-dark sticky-top">
+    <nav class="navbar top-navbar navbar-dark">
         <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center gap-2" href="../dashboard/dashboard.php">
                 <i class="bi bi-grid-fill"></i>
@@ -394,4 +424,4 @@ $userEmail = $_SESSION["user_email"] ?? "";
         </div>
     </nav>
 
-    <div class="d-flex">
+    <div class="app-shell">
