@@ -1,35 +1,69 @@
 <?php
-$config = require __DIR__ . "/../config/config.php";
 
-$host = $config["db"]["host"];
-$user = $config["db"]["user"];
-$password = $config["db"]["password"];
-$db = $config["db"]["name"];
+class Database
+{
+    private ?mysqli $conn = null;
+    private array $config;
 
-try {
-    // Connect to MySQL server first so we can auto-create the database if missing
-    $conn = mysqli_connect($host, $user, $password);
-    if (!$conn) {
-        die("Connection failed: " . mysqli_connect_error());
+    public function __construct(?array $config = null)
+    {
+        $this->config = $config ?? require __DIR__ . "/../config/config.php";
+        $this->connect();
     }
 
-    // Create database if it does not exist, then select it
-    $conn->query("CREATE DATABASE IF NOT EXISTS `$db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-    $conn->select_db($db);
+    private function connect(): void
+    {
+        $host = $this->config["db"]["host"];
+        $user = $this->config["db"]["user"];
+        $password = $this->config["db"]["password"];
+        $db = $this->config["db"]["name"];
 
-    // Run auto-migration files from src/migrations/*.php
-    $migrationFiles = glob(__DIR__ . "/../migrations/*.php");
-    if ($migrationFiles !== false) {
+        try {
+            // Connect to MySQL server first so we can auto-create the database if missing
+            $this->conn = mysqli_connect($host, $user, $password);
+            if (!$this->conn) {
+                die("Connection failed: " . mysqli_connect_error());
+            }
+
+            // Create database if it does not exist, then select it
+            $this->conn->query("CREATE DATABASE IF NOT EXISTS `$db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $this->conn->select_db($db);
+
+            $this->runMigrations();
+        } catch (Exception $e) {
+            die("Connection failed: " . $e->getMessage());
+        }
+    }
+
+    private function runMigrations(): void
+    {
+        $migrationFiles = glob(__DIR__ . "/../migrations/*.php");
+        if ($migrationFiles === false) {
+            return;
+        }
+
         sort($migrationFiles);
         foreach ($migrationFiles as $file) {
             $sql = require $file;
             if (is_string($sql) && trim($sql) !== "") {
-                if (!$conn->query($sql)) {
-                    die("Migration failed (" . basename($file) . "): " . $conn->error);
+                if (!$this->conn->query($sql)) {
+                    die("Migration failed (" . basename($file) . "): " . $this->conn->error);
                 }
             }
         }
     }
-} catch (Exception $e) {
-    die("Connection failed: " . $e->getMessage());
+
+    public function getConnection(): mysqli
+    {
+        return $this->conn;
+    }
 }
+
+require_once __DIR__ . "/Helper.php";
+require_once __DIR__ . "/../services/Auth.php";
+require_once __DIR__ . "/../services/Dashboard.php";
+require_once __DIR__ . "/../services/Category.php";
+require_once __DIR__ . "/../services/Product.php";
+
+$database = new Database();
+$conn = $database->getConnection();

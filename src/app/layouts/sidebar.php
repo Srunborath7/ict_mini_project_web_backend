@@ -28,7 +28,7 @@ $activePage = $activePage ?? "dashboard";
         <div class="sidebar-label">Account</div>
         <ul class="nav flex-column sidebar-nav">
             <li class="nav-item">
-                <a href="../../services/auth/logout_execute.php" class="nav-link text-danger" style="opacity:0.8">
+                <a href="../auth/login.php?action=logout" class="nav-link text-danger" style="opacity:0.8">
                     <i class="bi bi-box-arrow-left"></i>
                     <span>Sign Out</span>
                 </a>

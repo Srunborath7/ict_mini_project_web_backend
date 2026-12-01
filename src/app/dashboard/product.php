@@ -1,28 +1,78 @@
 <?php
-    include_once(__DIR__ . "/../../connection/database.php");
-    include(__DIR__ . "/../layouts/auth_check.php");
+    require_once __DIR__ . "/../layouts/auth_check.php";
 
-    // Fetch categories for dropdown
-    $categories = [];
-    $catResult = $conn->query("SELECT id, name FROM categories ORDER BY name ASC");
-    if ($catResult) {
-        while ($row = $catResult->fetch_assoc()) {
-            $categories[] = $row;
+    $categoryModel = new Category($conn);
+    $productModel = new Product($conn);
+    $uploadDir = __DIR__ . "/../../uploads/products/";
+
+    // Handle Create
+    if (isset($_POST["create_product"])) {
+        $name = trim($_POST["name"] ?? "");
+        $categoryId = !empty($_POST["category_id"]) ? (int) $_POST["category_id"] : null;
+        $price = (float) ($_POST["price"] ?? 0);
+        $description = trim($_POST["description"] ?? "");
+
+        if (empty($name)) {
+            Helper::alertAndRedirect("Product name is required!", "product.php");
         }
+
+        $imageName = null;
+        if (isset($_FILES["image"])) {
+            $upload = $productModel->uploadImage($_FILES["image"], $uploadDir);
+            if (!$upload["success"]) {
+                Helper::alertAndRedirect($upload["error"], "product.php");
+            }
+            $imageName = $upload["filename"];
+        }
+
+        $msg = $productModel->create($categoryId, $name, $price, $imageName, $description)
+            ? "Product created successfully!"
+            : "Failed to create product!";
+        Helper::alertAndRedirect($msg, "product.php");
     }
 
-    // Fetch all products with category name
-    $products = [];
-    $prodSql = "SELECT p.*, c.name AS category_name
-                FROM products p
-                LEFT JOIN categories c ON p.category_id = c.id
-                ORDER BY p.id DESC";
-    $prodResult = $conn->query($prodSql);
-    if ($prodResult) {
-        while ($row = $prodResult->fetch_assoc()) {
-            $products[] = $row;
+    // Handle Update
+    if (isset($_POST["update_product"])) {
+        $id = (int) ($_POST["id"] ?? 0);
+        $name = trim($_POST["name"] ?? "");
+        $categoryId = !empty($_POST["category_id"]) ? (int) $_POST["category_id"] : null;
+        $price = (float) ($_POST["price"] ?? 0);
+        $description = trim($_POST["description"] ?? "");
+        $imageName = trim($_POST["existing_image"] ?? "");
+
+        if ($id <= 0 || empty($name)) {
+            Helper::alertAndRedirect("Invalid product data!", "product.php");
         }
+
+        if (isset($_FILES["image"])) {
+            $upload = $productModel->uploadImage($_FILES["image"], $uploadDir, $imageName);
+            if (!$upload["success"]) {
+                Helper::alertAndRedirect($upload["error"], "product.php");
+            }
+            $imageName = $upload["filename"];
+        }
+
+        $msg = $productModel->update($id, $categoryId, $name, $price, $imageName, $description)
+            ? "Product updated successfully!"
+            : "Failed to update product!";
+        Helper::alertAndRedirect($msg, "product.php");
     }
+
+    // Handle Delete
+    if (isset($_GET["delete_id"])) {
+        $id = (int) $_GET["delete_id"];
+        if ($id <= 0) {
+            Helper::alertAndRedirect("Invalid product ID!", "product.php");
+        }
+        $msg = $productModel->deleteWithImage($id, $uploadDir)
+            ? "Product deleted successfully!"
+            : "Failed to delete product!";
+        Helper::alertAndRedirect($msg, "product.php");
+    }
+
+    // Fetch categories for dropdown & products with category name
+    $categories = $categoryModel->findAll("name ASC");
+    $products = $productModel->findAllWithCategory();
 
     $pageTitle = "Products";
     $activePage = "products";
@@ -94,7 +144,7 @@
                                             <i class="bi bi-pencil-fill"></i>
                                         </button>
                                         <a
-                                            href="../../services/product/delete_product.php?id=<?= $prod["id"] ?>"
+                                            href="?delete_id=<?= $prod["id"] ?>"
                                             class="btn-action btn-delete"
                                             onclick="return confirm('Are you sure you want to delete this product?')"
                                             title="Delete"
@@ -128,7 +178,7 @@
 <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <form action="../../services/product/create_product.php" method="POST" enctype="multipart/form-data">
+            <form action="" method="POST" enctype="multipart/form-data">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">
                         <i class="bi bi-plus-circle me-2" style="color:#667eea"></i>Add Product
@@ -180,7 +230,7 @@
     <div class="modal fade" id="editProductModal<?= $prod["id"] ?>" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <form action="../../services/product/update_product.php" method="POST" enctype="multipart/form-data">
+                <form action="" method="POST" enctype="multipart/form-data">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold">
                             <i class="bi bi-pencil-square me-2" style="color:#ca8a04"></i>Edit Product

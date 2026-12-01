@@ -1,57 +1,17 @@
 <?php
-include_once(__DIR__ . "/../../connection/database.php");
-include(__DIR__ . "/../layouts/auth_check.php");
+require_once __DIR__ . "/../layouts/auth_check.php";
 
-// Count total categories
-$totalCategories = 0;
-$catCountRes = $conn->query("SELECT COUNT(*) AS total FROM categories");
-if ($catCountRes && $row = $catCountRes->fetch_assoc()) {
-    $totalCategories = (int) $row["total"];
-}
+$dashboard = new Dashboard($conn);
+$summary = $dashboard->getSummary();
 
-// Count total products
-$totalProducts = 0;
-$prodCountRes = $conn->query("SELECT COUNT(*) AS total FROM products");
-if ($prodCountRes && $row = $prodCountRes->fetch_assoc()) {
-    $totalProducts = (int) $row["total"];
-}
-
-// Count total users
-$totalUsers = 0;
-try {
-    $userCountRes = $conn->query("SELECT COUNT(*) AS total FROM users");
-    if ($userCountRes && $row = $userCountRes->fetch_assoc()) {
-        $totalUsers = (int) $row["total"];
-    }
-} catch (Exception $e) {
-    $totalUsers = 0;
-}
-
-// Count categories added today
-$todayCategories = 0;
-$todayRes = $conn->query("SELECT COUNT(*) AS total FROM categories WHERE DATE(created_at) = CURDATE()");
-if ($todayRes && $row = $todayRes->fetch_assoc()) {
-    $todayCategories = (int) $row["total"];
-}
-
-$recentCategories = [];
-$recentRes = $conn->query("SELECT * FROM categories ORDER BY id DESC LIMIT 5");
-if ($recentRes) {
-    while ($row = $recentRes->fetch_assoc()) {
-        $recentCategories[] = $row;
-    }
-}
+$totalCategories = $summary["totalCategories"];
+$totalProducts = $summary["totalProducts"];
+$totalUsers = $summary["totalUsers"];
+$todayCategories = $summary["todayCategories"];
+$recentCategories = $summary["recentCategories"];
+$recentProducts = $summary["recentProducts"];
 
 $pageTitle = "Dashboard";
-
-// Fetch 5 most recent products
-$recentProducts = [];
-$recentProdRes = $conn->query("SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON p.category_id = c.id ORDER BY p.id DESC LIMIT 5");
-if ($recentProdRes) {
-    while ($row = $recentProdRes->fetch_assoc()) {
-        $recentProducts[] = $row;
-    }
-}
 $activePage = "dashboard";
 
 include(__DIR__ . "/../layouts/header.php");

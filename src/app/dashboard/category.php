@@ -1,15 +1,42 @@
 <?php
-    include_once(__DIR__ . "/../../connection/database.php");
-    include(__DIR__ . "/../layouts/auth_check.php");
+    require_once __DIR__ . "/../layouts/auth_check.php";
 
-    // Fetch all categories
-    $categories = [];
-    $catResult = $conn->query("SELECT * FROM categories ORDER BY id DESC");
-    if ($catResult) {
-        while ($row = $catResult->fetch_assoc()) {
-            $categories[] = $row;
+    $categoryModel = new Category($conn);
+
+    // Handle Create
+    if (isset($_POST["create_category"])) {
+        $name = trim($_POST["name"] ?? "");
+        $description = trim($_POST["description"] ?? "");
+        if (empty($name)) {
+            Helper::alertAndRedirect("Category name is required!", "category.php");
         }
+        $msg = $categoryModel->create($name, $description) ? "Category created successfully!" : "Failed to create category!";
+        Helper::alertAndRedirect($msg, "category.php");
     }
+
+    // Handle Update
+    if (isset($_POST["update_category"])) {
+        $id = (int) ($_POST["id"] ?? 0);
+        $name = trim($_POST["name"] ?? "");
+        $description = trim($_POST["description"] ?? "");
+        if ($id <= 0 || empty($name)) {
+            Helper::alertAndRedirect("Invalid category data!", "category.php");
+        }
+        $msg = $categoryModel->update($id, $name, $description) ? "Category updated successfully!" : "Failed to update category!";
+        Helper::alertAndRedirect($msg, "category.php");
+    }
+
+    // Handle Delete
+    if (isset($_GET["delete_id"])) {
+        $id = (int) $_GET["delete_id"];
+        if ($id <= 0) {
+            Helper::alertAndRedirect("Invalid category ID!", "category.php");
+        }
+        $msg = $categoryModel->delete($id) ? "Category deleted successfully!" : "Failed to delete category!";
+        Helper::alertAndRedirect($msg, "category.php");
+    }
+
+    $categories = $categoryModel->findAll("id DESC");
 
     $pageTitle = "Categories";
     $activePage = "categories";
@@ -65,7 +92,7 @@
                                             <i class="bi bi-pencil-fill"></i>
                                         </button>
                                         <a
-                                            href="../../services/category/delete_category.php?id=<?= $cat["id"] ?>"
+                                            href="?delete_id=<?= $cat["id"] ?>"
                                             class="btn-action btn-delete"
                                             onclick="return confirm('Are you sure you want to delete this category?')"
                                             title="Delete"
@@ -99,7 +126,7 @@
 <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <form action="../../services/category/create_category.php" method="POST">
+            <form action="" method="POST">
                 <div class="modal-header">
                     <h5 class="modal-title fw-bold">
                         <i class="bi bi-plus-circle me-2" style="color:#667eea"></i>Add Category
@@ -132,7 +159,7 @@
     <div class="modal fade" id="editCategoryModal<?= $cat["id"] ?>" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <form action="../../services/category/update_category.php" method="POST">
+                <form action="" method="POST">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold">
                             <i class="bi bi-pencil-square me-2" style="color:#ca8a04"></i>Edit Category

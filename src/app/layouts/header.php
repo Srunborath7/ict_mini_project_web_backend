@@ -387,7 +387,7 @@ $userEmail = $_SESSION["user_email"] ?? "";
                 <div class="user-avatar" title="<?= $userEmail ?>">
                     <?= strtoupper(substr($userEmail, 0, 1)) ?>
                 </div>
-                <a href="../../services/auth/logout_execute.php" class="btn btn-sm btn-light btn-logout" style="border-radius:8px; font-weight:600; font-size:0.8rem; padding:0.4rem 1rem;">
+                <a href="../auth/login.php?action=logout" class="btn btn-sm btn-light btn-logout" style="border-radius:8px; font-weight:600; font-size:0.8rem; padding:0.4rem 1rem;">
                     <i class="bi bi-box-arrow-right me-1"></i>Logout
                 </a>
             </div>

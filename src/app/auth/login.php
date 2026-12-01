@@ -1,10 +1,31 @@
 <?php
-session_start();
+require_once __DIR__ . "/../../connection/database.php";
 
-// If already logged in via session, go to dashboard
-if (isset($_SESSION["user_id"]) || isset($_SESSION["user_email"])) {
-    header("Location: ../dashboard/dashboard.php");
-    exit();
+$config = require __DIR__ . "/../../config/config.php";
+$auth = new Auth($conn, (int) ($config["app"]["cookie_days"] ?? 30));
+
+if (($_GET["action"] ?? "") === "logout") {
+    $auth->logout();
+    Helper::redirect("login.php");
+}
+
+if (isset($_POST["login"])) {
+    $email = trim($_POST["email"] ?? "");
+    $password = trim($_POST["password"] ?? "");
+    $remember = isset($_POST["remember"]);
+
+    if (empty($email) || empty($password)) {
+        Helper::alertAndRedirect("Please fill in all required fields.", "login.php");
+    }
+
+    $result = $auth->login($email, $password, $remember);
+    $target = $result["success"] ? "../dashboard/dashboard.php" : "login.php";
+    Helper::alertAndRedirect($result["message"], $target);
+}
+
+// If already logged in, go to dashboard
+if ($auth->restoreFromCookie()) {
+    Helper::redirect("../dashboard/dashboard.php");
 }
 ?>
 <!DOCTYPE html>
@@ -169,7 +190,7 @@ if (isset($_SESSION["user_id"]) || isset($_SESSION["user_email"])) {
             <p class="login-subtitle">Sign in to continue to your dashboard</p>
         </div>
 
-        <form action="../../services/auth/login_execute.php" method="POST">
+        <form action="" method="POST">
             <!-- Email -->
             <div class="mb-3">
                 <label for="email" class="form-label">Email Address</label>
