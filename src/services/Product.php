@@ -2,14 +2,14 @@
 
 class Product
 {
-    private mysqli $conn;
+    private $conn;
 
-    public function __construct(mysqli $conn)
+    public function __construct($conn)
     {
         $this->conn = $conn;
     }
 
-    public function findById(int $id): ?array
+    public function findById($id)
     {
         $stmt = $this->conn->prepare("SELECT * FROM products WHERE id = ?");
         if (!$stmt) {
@@ -25,7 +25,7 @@ class Product
         return $row;
     }
 
-    public function findAllWithCategory(): array
+    public function findAllWithCategory()
     {
         $rows = [];
         $sql = "SELECT p.*, c.name AS category_name
@@ -41,7 +41,7 @@ class Product
         return $rows;
     }
 
-    public function findRecentWithCategory(int $limit = 5): array
+    public function findRecentWithCategory($limit = 5)
     {
         $rows = [];
         $sql = "SELECT p.*, c.name AS category_name
@@ -64,7 +64,7 @@ class Product
         return $rows;
     }
 
-    public function create(?int $categoryId, string $name, float $price, ?string $image, string $description): bool
+    public function create($categoryId, $name, $price, $image, $description)
     {
         $stmt = $this->conn->prepare("INSERT INTO products (category_id, name, price, image, description) VALUES (?, ?, ?, ?, ?)");
         if (!$stmt) {
@@ -78,7 +78,7 @@ class Product
         return $success;
     }
 
-    public function update(int $id, ?int $categoryId, string $name, float $price, ?string $image, string $description): bool
+    public function update($id, $categoryId, $name, $price, $image, $description)
     {
         $stmt = $this->conn->prepare("UPDATE products SET category_id = ?, name = ?, price = ?, image = ?, description = ? WHERE id = ?");
         if (!$stmt) {
@@ -92,7 +92,7 @@ class Product
         return $success;
     }
 
-    public function deleteWithImage(int $id, string $uploadDir): bool
+    public function deleteWithImage($id, $uploadDir)
     {
         $product = $this->findById($id);
         $oldImage = $product["image"] ?? "";
@@ -116,7 +116,7 @@ class Product
         return $success;
     }
 
-    public function uploadImage(array $file, string $uploadDir, ?string $oldImage = null): array
+    public function uploadImage($file, $uploadDir, $oldImage = null)
     {
         if (($file["error"] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return ["success" => true, "filename" => $oldImage, "error" => null];

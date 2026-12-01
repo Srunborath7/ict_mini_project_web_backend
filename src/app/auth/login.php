@@ -225,7 +225,7 @@ if ($auth->restoreFromCookie()) {
         <div class="text-center">
             <p class="mb-0 small text-muted">
                 Don't have an account?
-                <a href="#" class="register-link">Create one</a>
+                <a href="register.php" class="register-link">Create one</a>
             </p>
         </div>
     </div>

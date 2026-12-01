@@ -2,13 +2,13 @@
 
 class Helper
 {
-    public static function redirect(string $url): void
+    public static function redirect($url)
     {
         header("Location: " . $url);
         exit();
     }
 
-    public static function alertAndRedirect(string $message, string $url): void
+    public static function alertAndRedirect($message, $url)
     {
         $safeMessage = addslashes($message);
         echo "
@@ -20,4 +20,3 @@ class Helper
         exit();
     }
 }
-

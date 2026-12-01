@@ -2,16 +2,16 @@
 
 class Database
 {
-    private ?mysqli $conn = null;
-    private array $config;
+    private $conn = null;
+    private $config;
 
-    public function __construct(?array $config = null)
+    public function __construct($config = null)
     {
         $this->config = $config ?? require __DIR__ . "/../config/config.php";
         $this->connect();
     }
 
-    private function connect(): void
+    private function connect()
     {
         $host = $this->config["db"]["host"];
         $user = $this->config["db"]["user"];
@@ -35,7 +35,7 @@ class Database
         }
     }
 
-    private function runMigrations(): void
+    private function runMigrations()
     {
         $migrationFiles = glob(__DIR__ . "/../migrations/*.php");
         if ($migrationFiles === false) {
@@ -53,7 +53,7 @@ class Database
         }
     }
 
-    public function getConnection(): mysqli
+    public function getConnection()
     {
         return $this->conn;
     }

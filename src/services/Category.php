@@ -2,14 +2,14 @@
 
 class Category
 {
-    private mysqli $conn;
+    private $conn;
 
-    public function __construct(mysqli $conn)
+    public function __construct($conn)
     {
         $this->conn = $conn;
     }
 
-    public function findAll(string $orderBy = "id DESC"): array
+    public function findAll($orderBy = "id DESC")
     {
         $rows = [];
         $result = $this->conn->query("SELECT * FROM categories ORDER BY {$orderBy}");
@@ -21,7 +21,7 @@ class Category
         return $rows;
     }
 
-    public function countToday(): int
+    public function countToday()
     {
         $result = $this->conn->query("SELECT COUNT(*) AS total FROM categories WHERE DATE(created_at) = CURDATE()");
         if ($result && $row = $result->fetch_assoc()) {
@@ -30,7 +30,7 @@ class Category
         return 0;
     }
 
-    public function findRecent(int $limit = 5): array
+    public function findRecent($limit = 5)
     {
         $rows = [];
         $stmt = $this->conn->prepare("SELECT * FROM categories ORDER BY id DESC LIMIT ?");
@@ -48,7 +48,7 @@ class Category
         return $rows;
     }
 
-    public function create(string $name, string $description): bool
+    public function create($name, $description)
     {
         $stmt = $this->conn->prepare("INSERT INTO categories (name, description) VALUES (?, ?)");
         if (!$stmt) {
@@ -62,7 +62,7 @@ class Category
         return $success;
     }
 
-    public function update(int $id, string $name, string $description): bool
+    public function update($id, $name, $description)
     {
         $stmt = $this->conn->prepare("UPDATE categories SET name = ?, description = ? WHERE id = ?");
         if (!$stmt) {
@@ -76,7 +76,7 @@ class Category
         return $success;
     }
 
-    public function delete(int $id): bool
+    public function delete($id)
     {
         $stmt = $this->conn->prepare("DELETE FROM categories WHERE id = ?");
         if (!$stmt) {

@@ -2,14 +2,14 @@
 
 class Dashboard
 {
-    private mysqli $conn;
+    private $conn;
 
-    public function __construct(mysqli $conn)
+    public function __construct($conn)
     {
         $this->conn = $conn;
     }
 
-    private function countTable(string $table): int
+    private function countTable($table)
     {
         try {
             $result = $this->conn->query("SELECT COUNT(*) AS total FROM {$table}");
@@ -23,7 +23,7 @@ class Dashboard
         return 0;
     }
 
-    public function getSummary(): array
+    public function getSummary()
     {
         $categoryModel = new Category($this->conn);
         $productModel = new Product($this->conn);
