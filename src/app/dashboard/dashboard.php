@@ -64,7 +64,7 @@ include(__DIR__ . "/../layouts/sidebar.php");
         <div>
             <h4 class="fw-bold mb-1">
                 <i class="bi bi-hand-wave me-1" style="font-size:1.3rem"></i>
-                Welcome back, <?= htmlspecialchars($userName) ?>!
+                Welcome back, <?= $userName ?>!
             </h4>
             <p class="mb-0 opacity-75">Here's what's happening with your project today.</p>
         </div>
@@ -187,21 +187,21 @@ include(__DIR__ . "/../layouts/sidebar.php");
                     <?php if (count($recentProducts) > 0): ?>
                         <?php foreach ($recentProducts as $prod): ?>
                             <tr>
-                                <td class="ps-4 text-muted"><?= htmlspecialchars($prod["id"]) ?></td>
+                                <td class="ps-4 text-muted"><?= $prod["id"] ?></td>
                                 <td>
                                     <?php if (!empty($prod["image"])): ?>
-                                        <img src="../../uploads/products/<?= htmlspecialchars($prod["image"]) ?>" alt="<?= htmlspecialchars($prod["name"]) ?>" class="product-thumb" />
+                                        <img src="../../uploads/products/<?= $prod["image"] ?>" alt="<?= $prod["name"] ?>" class="product-thumb" />
                                     <?php else: ?>
                                         <div class="product-thumb-placeholder">
                                             <i class="bi bi-image"></i>
                                         </div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="fw-semibold"><?= htmlspecialchars($prod["name"]) ?></td>
-                                <td><span class="badge-soft badge-soft-info"><?= htmlspecialchars($prod["category_name"] ?? "Uncategorized") ?></span></td>
+                                <td class="fw-semibold"><?= $prod["name"] ?></td>
+                                <td><span class="badge-soft badge-soft-info"><?= $prod["category_name"] ?? "Uncategorized" ?></span></td>
                                 <td class="fw-semibold">$<?= number_format((float)$prod["price"], 2) ?></td>
-                                <td class="text-muted"><?= htmlspecialchars($prod["description"] ?? "") ?></td>
-                                <td class="text-muted small pe-4"><?= htmlspecialchars($prod["created_at"] ?? "") ?></td>
+                                <td class="text-muted"><?= $prod["description"] ?? "" ?></td>
+                                <td class="text-muted small pe-4"><?= $prod["created_at"] ?? "" ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
@@ -241,10 +241,10 @@ include(__DIR__ . "/../layouts/sidebar.php");
                     <?php if (count($recentCategories) > 0): ?>
                         <?php foreach ($recentCategories as $cat): ?>
                             <tr>
-                                <td class="ps-4 text-muted"><?= htmlspecialchars($cat["id"]) ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($cat["name"]) ?></td>
-                                <td class="text-muted"><?= htmlspecialchars($cat["description"] ?? "") ?></td>
-                                <td class="text-muted small pe-4"><?= htmlspecialchars($cat["created_at"]) ?></td>
+                                <td class="ps-4 text-muted"><?= $cat["id"] ?></td>
+                                <td class="fw-semibold"><?= $cat["name"] ?></td>
+                                <td class="text-muted"><?= $cat["description"] ?? "" ?></td>
+                                <td class="text-muted small pe-4"><?= $cat["created_at"] ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>

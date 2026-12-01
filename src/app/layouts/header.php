@@ -7,7 +7,7 @@ $userEmail = $_SESSION["user_email"] ?? "";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle) ?> — Mini Project</title>
+    <title><?= $pageTitle ?> — Mini Project</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -383,8 +383,8 @@ $userEmail = $_SESSION["user_email"] ?? "";
                 Mini Project
             </a>
             <div class="d-flex align-items-center gap-3">
-                <span class="text-white opacity-75 small d-none d-sm-inline"><?= htmlspecialchars($userEmail) ?></span>
-                <div class="user-avatar" title="<?= htmlspecialchars($userEmail) ?>">
+                <span class="text-white opacity-75 small d-none d-sm-inline"><?= $userEmail ?></span>
+                <div class="user-avatar" title="<?= $userEmail ?>">
                     <?= strtoupper(substr($userEmail, 0, 1)) ?>
                 </div>
                 <a href="../../services/auth/logout_execute.php" class="btn btn-sm btn-light btn-logout" style="border-radius:8px; font-weight:600; font-size:0.8rem; padding:0.4rem 1rem;">

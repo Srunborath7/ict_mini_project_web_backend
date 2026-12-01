@@ -1,21 +1,21 @@
 <?php
-include_once(__DIR__ . "/../../connection/database.php");
-include(__DIR__ . "/../layouts/auth_check.php");
+    include_once(__DIR__ . "/../../connection/database.php");
+    include(__DIR__ . "/../layouts/auth_check.php");
 
-// Fetch all categories
-$categories = [];
-$catResult = $conn->query("SELECT * FROM categories ORDER BY id DESC");
-if ($catResult) {
-    while ($row = $catResult->fetch_assoc()) {
-        $categories[] = $row;
+    // Fetch all categories
+    $categories = [];
+    $catResult = $conn->query("SELECT * FROM categories ORDER BY id DESC");
+    if ($catResult) {
+        while ($row = $catResult->fetch_assoc()) {
+            $categories[] = $row;
+        }
     }
-}
 
-$pageTitle = "Categories";
-$activePage = "categories";
+    $pageTitle = "Categories";
+    $activePage = "categories";
 
-include(__DIR__ . "/../layouts/header.php");
-include(__DIR__ . "/../layouts/sidebar.php");
+    include(__DIR__ . "/../layouts/header.php");
+    include(__DIR__ . "/../layouts/sidebar.php");
 ?>
 
 <!-- Page Header -->
@@ -48,27 +48,24 @@ include(__DIR__ . "/../layouts/sidebar.php");
                         <?php foreach ($categories as $i => $cat): ?>
                             <tr>
                                 <td class="ps-4 text-muted"><?= $i + 1 ?></td>
-                                <td class="fw-semibold"><?= htmlspecialchars($cat["name"]) ?></td>
+                                <td class="fw-semibold"><?= $cat["name"] ?></td>
                                 <td class="text-muted" style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                    <?= htmlspecialchars($cat["description"] ?? "") ?>
+                                    <?= $cat["description"] ?? "" ?>
                                 </td>
-                                <td class="text-muted small"><?= htmlspecialchars($cat["created_at"]) ?></td>
+                                <td class="text-muted small"><?= $cat["created_at"] ?></td>
                                 <td class="text-center pe-4">
                                     <div class="d-flex gap-2 justify-content-center">
                                         <button
                                             type="button"
-                                            class="btn-action btn-edit edit-btn"
+                                            class="btn-action btn-edit"
                                             data-bs-toggle="modal"
-                                            data-bs-target="#editCategoryModal"
-                                            data-id="<?= htmlspecialchars($cat["id"]) ?>"
-                                            data-name="<?= htmlspecialchars($cat["name"]) ?>"
-                                            data-description="<?= htmlspecialchars($cat["description"] ?? "") ?>"
+                                            data-bs-target="#editCategoryModal<?= $cat["id"] ?>"
                                             title="Edit"
                                         >
                                             <i class="bi bi-pencil-fill"></i>
                                         </button>
                                         <a
-                                            href="../../services/category/delete_category.php?id=<?= htmlspecialchars($cat["id"]) ?>"
+                                            href="../../services/category/delete_category.php?id=<?= $cat["id"] ?>"
                                             class="btn-action btn-delete"
                                             onclick="return confirm('Are you sure you want to delete this category?')"
                                             title="Delete"
@@ -130,47 +127,39 @@ include(__DIR__ . "/../layouts/sidebar.php");
     </div>
 </div>
 
-<!-- Edit Category Modal -->
-<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="../../services/category/update_category.php" method="POST">
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">
-                        <i class="bi bi-pencil-square me-2" style="color:#ca8a04"></i>Edit Category
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" id="edit_id" name="id">
-                    <div class="mb-3">
-                        <label for="edit_name" class="form-label">Category Name</label>
-                        <input type="text" class="form-control" id="edit_name" name="name" required>
+<!-- Edit Category Modals -->
+<?php foreach ($categories as $cat): ?>
+    <div class="modal fade" id="editCategoryModal<?= $cat["id"] ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="../../services/category/update_category.php" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">
+                            <i class="bi bi-pencil-square me-2" style="color:#ca8a04"></i>Edit Category
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="mb-0">
-                        <label for="edit_description" class="form-label">Description</label>
-                        <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
+                    <div class="modal-body">
+                        <input type="hidden" name="id" value="<?= $cat["id"] ?>">
+                        <div class="mb-3">
+                            <label for="edit_name_<?= $cat["id"] ?>" class="form-label">Category Name</label>
+                            <input type="text" class="form-control" id="edit_name_<?= $cat["id"] ?>" name="name" value="<?= $cat["name"] ?>" required>
+                        </div>
+                        <div class="mb-0">
+                            <label for="edit_description_<?= $cat["id"] ?>" class="form-label">Description</label>
+                            <textarea class="form-control" id="edit_description_<?= $cat["id"] ?>" name="description" rows="3"><?= $cat["description"] ?? "" ?></textarea>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius:10px;">Cancel</button>
-                    <button type="submit" class="btn btn-warning" name="update_category" style="border-radius:10px; font-weight:600;">
-                        <i class="bi bi-check-lg me-1"></i> Update
-                    </button>
-                </div>
-            </form>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius:10px;">Cancel</button>
+                        <button type="submit" class="btn btn-warning" name="update_category" style="border-radius:10px; font-weight:600;">
+                            <i class="bi bi-check-lg me-1"></i> Update
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-</div>
-
-<script>
-document.querySelectorAll('.edit-btn').forEach(function (button) {
-    button.addEventListener('click', function () {
-        document.getElementById('edit_id').value = this.dataset.id;
-        document.getElementById('edit_name').value = this.dataset.name;
-        document.getElementById('edit_description').value = this.dataset.description;
-    });
-});
-</script>
+<?php endforeach; ?>
 
 <?php include(__DIR__ . "/../layouts/footer.php"); ?>
